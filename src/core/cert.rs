@@ -153,7 +153,7 @@ pub fn create_self_signed(p: &NewCertParams) -> Result<CreatedCert, CoreError> {
 
     // 1. RSA 金鑰（rcgen 的 ring 後端無法產生 RSA，改由 rsa crate 產生）
     use rsa::pkcs8::EncodePrivateKey;
-    let key = rsa::RsaPrivateKey::new(&mut rsa::rand_core::OsRng, p.key_bits.bits())
+    let key = rsa::PrivateKey::new(&mut getrandom::SysRng, p.key_bits.bits())
         .map_err(|e| internal(e.to_string()))?;
     let key_der = key.to_pkcs8_der().map_err(|e| internal(e.to_string()))?;
     let key_pair = rcgen::KeyPair::from_pkcs8_der_and_sign_algo(
